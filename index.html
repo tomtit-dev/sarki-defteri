@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Şarkı">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#17306b">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Şarkı Defteri</title>
+<style>
+/* Layout: left menu (songs, words, grammar, trainer) + central reading column; Iznik-tile palette — cobalt ink, turquoise, pomegranate on cool paper */
+:root {
+  --bg: #f3f5f7;
+  --paper: #ffffff;
+  --side: #17306b;
+  --side-ink: #e9eefb;
+  --side-muted: #a9b6da;
+  --ink: #1b2440;
+  --muted: #5d6680;
+  --line: #d9dee8;
+  --cobalt: #1f4fa8;
+  --cobalt-soft: #e5ecf9;
+  --turq: #138a86;
+  --turq-soft: #ddf2f0;
+  --pom: #c2392f;
+  --pom-soft: #fbe6e3;
+  --gold: #a8701a;
+  --gold-soft: #f8eedb;
+  /* record covers: one fixed set for both themes (white text sits on them) */
+  --cv-a: #1f4fa8; --cv-b: #138a86; --cv-c: #c2392f; --cv-d: #b07a1c; --cv-e: #3b2a6b; --cv-f: #0e5c63;
+  --gold-a: #fbe7a1; --gold-b: #c9952c; --silver-a: #f1f3f6; --silver-b: #a9b1bd;
+  --f-display: Georgia, "Times New Roman", serif;
+  --f-body: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1424; --paper: #161d33; --side: #0b1330; --side-ink: #e8ecf7; --side-muted: #8f9cc4;
+    --ink: #e8ecf7; --muted: #9aa3bd; --line: #2a3354;
+    --cobalt: #8fb0ff; --cobalt-soft: #1f2b4f; --turq: #5fd0c9; --turq-soft: #133433;
+    --pom: #ff8a7d; --pom-soft: #3a1d1d; --gold: #e8b65a; --gold-soft: #33280f; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1424; --paper: #161d33; --side: #0b1330; --side-ink: #e8ecf7; --side-muted: #8f9cc4;
+  --ink: #e8ecf7; --muted: #9aa3bd; --line: #2a3354;
+  --cobalt: #8fb0ff; --cobalt-soft: #1f2b4f; --turq: #5fd0c9; --turq-soft: #133433;
+  --pom: #ff8a7d; --pom-soft: #3a1d1d; --gold: #e8b65a; --gold-soft: #33280f; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { min-height: 100%; }
+body { background: var(--bg); color: var(--ink); font: 16px/1.55 var(--f-body); }
+a { color: inherit; }
+
+.app { display: grid; grid-template-columns: 270px minmax(0, 1fr); min-height: 100vh; }
+.side { background: var(--side); color: var(--side-ink); position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  padding-block: 22px 30px; padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: 18px;
+  display: flex; flex-direction: column; gap: 18px; }
+.brand { text-decoration: none; display: flex; flex-direction: column; gap: 2px; }
+.brand b { font: 400 1.6rem/1.1 var(--f-display); color: var(--side-ink); }
+.brand span { font-size: .8rem; color: var(--side-muted); }
+.train-btn { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px; border-radius: 12px; background: var(--pom); color: #fff; text-decoration: none; font-weight: 600; }
+.train-btn[aria-current="page"] { outline: 2px solid var(--side-ink); outline-offset: 2px; }
+.side h3 { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--side-muted); margin: 0 0 6px; font-weight: 600; }
+.side-list { display: flex; flex-direction: column; gap: 2px; }
+.side-list a { display: flex; flex-direction: column; padding: 8px 10px; border-radius: 10px; text-decoration: none; color: var(--side-ink); }
+.side-list a small { color: var(--side-muted); font-size: .8rem; }
+.side-list a:hover { background: rgba(255,255,255,.08); }
+.side-list a[aria-current="page"] { background: rgba(255,255,255,.16); }
+.side-group { display: flex; flex-direction: column; }
+
+.main { min-width: 0; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 60px; }
+.col { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+
+@media (max-width: 860px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .side { position: static; height: auto; padding-block: 14px; padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-left: max(16px, env(safe-area-inset-left, 0px)); gap: 12px; }
+  .side-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .side-group { min-width: 0; }
+  .side-list { flex-direction: row; overflow-x: auto; gap: 6px; padding-bottom: 4px; }
+  .side-list a { flex: 0 0 auto; background: rgba(255,255,255,.08); }
+  .side-list a small { display: none; }
+}
+@media (min-width: 861px) { .side-top { display: flex; flex-direction: column; gap: 16px; } }
+
+.status { padding: 10px 14px; border-radius: 10px; background: var(--cobalt-soft); font-size: .9rem; }
+button, .btn { font: inherit; cursor: pointer; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); padding: 10px 14px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid var(--turq); outline-offset: 2px; }
+.btn-main { background: var(--cobalt); border-color: var(--cobalt); color: var(--paper); font-weight: 500; }
+.btn-yt { background: var(--pom); border-color: var(--pom); color: #fff; font-weight: 500; }
+.btn-ym { background: #ffcc00; border-color: #ffcc00; color: #1b1b1b; font-weight: 500; }
+button:disabled { opacity: .55; cursor: default; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.note { color: var(--muted); font-size: .9rem; margin: 0; }
+.eyebrow { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--turq); font-weight: 600; margin: 0; }
+h1, h2 { text-wrap: balance; }
+
+/* home */
+.hero { position: relative; overflow: hidden; border-radius: 20px; background: var(--paper); border: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+.hero-text { padding: 34px 28px; display: flex; flex-direction: column; gap: 12px; }
+.hero h1 { font: 400 clamp(2.2rem, 6vw, 3.4rem)/1.05 var(--f-display); margin: 0; }
+.hero h1 span { color: var(--cobalt); }
+.hero .tr-line { font-family: var(--f-display); font-size: 1.15rem; color: var(--turq); margin: 0; }
+.hero p { margin: 0; max-width: 46ch; }
+.tiles { min-height: 220px; background-color: var(--cobalt);
+  background-image:
+    radial-gradient(circle at 50% 50%, var(--paper) 0 9px, transparent 10px),
+    radial-gradient(circle at 50% 50%, var(--turq) 0 17px, transparent 18px),
+    radial-gradient(circle at 0 0, var(--pom) 0 11px, transparent 12px),
+    radial-gradient(circle at 100% 0, var(--pom) 0 11px, transparent 12px),
+    radial-gradient(circle at 0 100%, var(--pom) 0 11px, transparent 12px),
+    radial-gradient(circle at 100% 100%, var(--pom) 0 11px, transparent 12px);
+  background-size: 56px 56px; }
+@media (max-width: 640px) { .hero { grid-template-columns: 1fr; } .tiles { min-height: 90px; order: -1; } }
+.stats { display: flex; gap: 22px; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
+.stats div { display: flex; flex-direction: column; }
+.stats b { font: 400 1.7rem/1 var(--f-display); color: var(--cobalt); }
+.stats span { font-size: .8rem; color: var(--muted); }
+.sec-title { font: 400 1.5rem/1.2 var(--f-display); margin: 8px 0 0; }
+.topics { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+
+/* home v2: slim hero, song shelf, word of the day, grammar mosaic */
+.hero2 { border-radius: 20px; overflow: hidden; background: var(--paper); border: 1px solid var(--line); }
+.hero2 .tiles { min-height: 64px; }
+.hero2-body { padding: 18px 22px 20px; display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: flex-end; justify-content: space-between; }
+.hero2 h1 { font: 400 clamp(2rem, 5vw, 2.8rem)/1.05 var(--f-display); margin: 0; }
+.hero2 h1 span { color: var(--cobalt); }
+.hero2 .tr-line { font-family: var(--f-display); color: var(--turq); margin: 4px 0 0; }
+.sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 10px; }
+.sec-head .note a { color: var(--cobalt); }
+
+.shelf { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px 2px 10px; }
+.shelf::-webkit-scrollbar { height: 6px; } .shelf::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
+.rec { flex: 0 0 152px; scroll-snap-align: start; text-decoration: none; color: var(--ink); display: flex; flex-direction: column; gap: 6px; }
+.cover { aspect-ratio: 1; max-width: 100%; border-radius: 14px; position: relative; overflow: hidden; padding: 12px; display: flex; flex-direction: column; justify-content: flex-end; color: #fff; }
+.cover::before { content: ""; position: absolute; width: 110%; aspect-ratio: 1; right: -48%; top: -30%; border-radius: 50%;
+  background: repeating-radial-gradient(circle, rgba(0,0,0,.55) 0 2px, rgba(0,0,0,.42) 2px 4px); box-shadow: inset 0 0 0 22px rgba(0,0,0,.25); opacity: .9; }
+.cover::after { content: ""; position: absolute; width: 22%; aspect-ratio: 1; right: 6%; top: 10%; border-radius: 50%; background: rgba(255,255,255,.85); box-shadow: 0 0 0 5px rgba(255,255,255,.25); }
+.cover b { position: relative; z-index: 1; font: 400 1.15rem/1.15 var(--f-display); text-shadow: 0 1px 6px rgba(0,0,0,.35); }
+.cover small { position: relative; z-index: 1; font-size: .72rem; opacity: .9; }
+.cv0 { background: linear-gradient(150deg, var(--cv-a), var(--cv-b)); } .cv1 { background: linear-gradient(150deg, var(--cv-c), var(--cv-d)); }
+.cv2 { background: linear-gradient(150deg, var(--cv-b), var(--cv-e)); } .cv3 { background: linear-gradient(150deg, var(--cv-d), var(--cv-a)); }
+.cv4 { background: linear-gradient(150deg, var(--cv-e), var(--cv-c)); } .cv5 { background: linear-gradient(150deg, var(--cv-f), var(--cv-b)); }
+.rec-meta { font-size: .82rem; color: var(--muted); }
+.bar { height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; } .bar i { display: block; height: 100%; background: var(--turq); }
+
+.wod { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; align-items: center; background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 18px 20px; cursor: pointer; text-align: left; width: 100%; font: inherit; color: var(--ink); }
+.wod .lbl { grid-column: 1 / -1; }
+.wod .w-tr { font: 400 clamp(1.8rem, 6vw, 2.5rem)/1.1 var(--f-display); color: var(--cobalt); overflow-wrap: anywhere; }
+.wod .w-ru { color: var(--muted); }
+.wod .w-ru b { color: var(--ink); font-size: 1.1rem; display: block; }
+.wod.closed .w-ru b { filter: blur(6px); }
+@media (max-width: 520px) { .wod { grid-template-columns: 1fr; } }
+
+.chapter { display: flex; flex-direction: column; gap: 10px; }
+.ch-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.ch-head b { font: 400 1.15rem/1.2 var(--f-display); color: var(--ch); }
+.ch-head span { font-size: .82rem; color: var(--muted); }
+.mosaic { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 8px; }
+.tile { position: relative; min-height: 108px; border-radius: 14px; padding: 12px 12px 12px 14px; gap: 8px; text-decoration: none; color: var(--ink); background: var(--ch-soft);
+  display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+.tile::before { content: ""; position: absolute; inset: 6px; border-radius: 10px; border: 1px dashed var(--ch); opacity: .35; pointer-events: none; }
+.tile .tag { font: 400 clamp(1.25rem, 3.4vw, 1.55rem)/1.05 var(--f-display); color: var(--ch); overflow-wrap: anywhere; padding-right: 30px; }
+.tile .nm { font-size: .82rem; line-height: 1.25; font-weight: 500; }
+.tile .ring { position: absolute; top: 10px; right: 10px; width: 26px; height: 26px; border-radius: 50%;
+  background: conic-gradient(var(--ch) calc(var(--p) * 1%), var(--line) 0); }
+.tile .ring::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--ch-soft); }
+.tile.next { outline: 2px solid var(--ch); outline-offset: 2px; }
+.tile .nx { align-self: flex-start; font-size: .66rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--paper); background: var(--ch); border-radius: 99px; padding: 2px 8px; }
+.sec-head { flex-wrap: wrap; }
+.tile:hover { filter: brightness(.97); }
+.ch1 { --ch: var(--cobalt); --ch-soft: var(--cobalt-soft); } .ch2 { --ch: var(--turq); --ch-soft: var(--turq-soft); }
+.ch3 { --ch: var(--pom); --ch-soft: var(--pom-soft); } .ch4 { --ch: var(--gold); --ch-soft: var(--gold-soft); }
+.chapter { margin-top: 10px; }
+
+/* vinyl record — reused on song pages, menu, karaoke, trainer results */
+.vinyl { --s: 112px; width: var(--s); height: var(--s); flex: 0 0 auto; border-radius: 50%; position: relative; display: inline-block;
+  background: repeating-radial-gradient(circle at 50% 50%, #161616 0 1.5px, #262626 1.5px 3px);
+  box-shadow: 0 6px 18px rgba(0,0,0,.22), inset 0 0 0 2px #0b0b0b; }
+.vinyl::before { content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(from 30deg, transparent 0 40deg, rgba(255,255,255,.16) 60deg, transparent 80deg 220deg, rgba(255,255,255,.10) 240deg, transparent 260deg); }
+.vinyl .lab { position: absolute; inset: 31%; border-radius: 50%; display: grid; place-items: center; color: #fff; overflow: hidden;
+  font: 400 calc(var(--s) * .13)/1 var(--f-display); text-align: center; padding: 0 6%; }
+.vinyl .lab::after { content: ""; position: absolute; width: 12%; height: 12%; border-radius: 50%; background: #0b0b0b; left: 44%; top: 44%; }
+.vinyl .lab span { position: relative; top: -22%; text-shadow: 0 1px 3px rgba(0,0,0,.35); }
+.vinyl.xs { --s: 22px; box-shadow: none; } .vinyl.xs .lab::after { display: none; }
+.vinyl.gold .lab { background: radial-gradient(circle at 35% 30%, var(--gold-a), var(--gold-b)); color: #2b1d00; }
+.vinyl.silver .lab { background: radial-gradient(circle at 35% 30%, var(--silver-a), var(--silver-b)); color: #1f2430; }
+.vinyl.gold { background: repeating-radial-gradient(circle at 50% 50%, #b8862a 0 1.5px, #d9a93f 1.5px 3px); }
+.vinyl.silver { background: repeating-radial-gradient(circle at 50% 50%, #8e96a3 0 1.5px, #b7bec9 1.5px 3px); }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: no-preference) { .vinyl.spin { animation: spin 3.2s linear infinite; } .vinyl.slow { animation: spin 14s linear infinite; } }
+.song-hero { display: flex; gap: 18px; align-items: center; min-width: 0; }
+.song-hero > div { min-width: 0; }
+.playing { font-size: .78rem; color: var(--turq); font-weight: 600; letter-spacing: .04em; }
+.side-list a.disc { display: grid; grid-template-columns: 22px minmax(0, 1fr); column-gap: 10px; align-items: center; }
+.side-list a.disc .vinyl { grid-row: span 2; }
+@media (max-width: 860px) { .side-list a.disc { grid-template-columns: 18px auto; } .side-list a.disc .vinyl { --s: 18px; } }
+.k-head { display: flex; align-items: center; gap: 14px; }
+.result-disc { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+@media (max-width: 480px) { .song-hero .vinyl { --s: 76px; } }
+@media (max-width: 480px) {
+  .mosaic { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .tile { min-height: 92px; padding: 10px 8px 9px 10px; gap: 6px; }
+  .tile .tag { font-size: 1.12rem; padding-right: 20px; }
+  .tile .nm { font-size: .72rem; }
+  .tile .ring { width: 18px; height: 18px; top: 8px; right: 8px; }
+  .tile .ring::after { inset: 3px; }
+  .tile .nx { font-size: .58rem; padding: 1px 6px; }
+}
+.topic { display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 14px; background: var(--paper); border: 1px solid var(--line); text-decoration: none; color: var(--ink); }
+.topic:hover { border-color: var(--cobalt); }
+.topic b { font-size: 1.05rem; }
+.topic span { color: var(--muted); font-size: .9rem; }
+.topic em { font-style: normal; color: var(--turq); font-weight: 600; font-size: .95rem; }
+
+/* set page */
+.page { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.page-head { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: flex-start; }
+.page-head > div { min-width: 0; }
+.page h2 { font: 400 1.9rem/1.15 var(--f-display); margin: 0; }
+.artist { color: var(--muted); margin: 0; }
+.seg { display: flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; flex: 1; }
+.seg button[aria-pressed="true"] { background: var(--cobalt); color: var(--paper); }
+.seg a { flex: 1; display: flex; align-items: center; justify-content: center; padding: 10px 14px; text-decoration: none; font-weight: 500; color: var(--ink); background: var(--paper); text-align: center; }
+.seg a.go { background: var(--pom); color: #fff; }
+.cta { justify-content: center; padding: 14px; font-size: 1.02rem; text-align: center; }
+.tr-head { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.tr-head > div { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.tr-head .bar { max-width: 320px; }
+.seg-sm button { padding: 8px 10px; font-size: .9rem; }
+.w-form { display: flex; flex-direction: column; gap: 10px; }
+.w-in { font: 400 1.5rem/1.2 var(--f-display); padding: 14px 16px; background: var(--paper); border: 2px solid var(--line); border-radius: 12px; }
+.w-in:focus { border-color: var(--cobalt); outline: none; }
+.letters { display: flex; flex-wrap: wrap; gap: 6px; }
+.letter { min-width: 46px; min-height: 46px; justify-content: center; font: 400 1.3rem/1 var(--f-display); padding: 6px 10px; }
+.typed { font: 400 1.4rem/1.2 var(--f-display); margin: 0; padding: 8px 12px; border-radius: 10px; }
+.typed.ok { background: var(--turq-soft); } .typed.bad { background: var(--pom-soft); text-decoration: line-through; text-decoration-color: var(--pom); }
+.answer-line { margin: 0; font-size: 1.05rem; } .answer-line b { font: 400 1.4rem/1.2 var(--f-display); color: var(--cobalt); }
+.vids > summary { cursor: pointer; font-weight: 500; color: var(--pom); }
+.vid-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.vid { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; color: var(--ink); }
+.vid:hover { border-color: var(--pom); }
+.vid-t { font-weight: 500; }
+.vid-n { font-size: .85rem; color: var(--muted); }
+.tip { background: var(--bg); border-radius: 12px; padding: 10px 14px; }
+
+.lyrics { display: grid; }
+.lyr-line { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 7px 0; border-bottom: 1px dashed var(--line); }
+.lyr-line:last-child { border-bottom: 0; }
+.lyr-tr { font-weight: 500; font-size: 1.07rem; min-width: 0; }
+.lyr-ru { color: var(--muted); min-width: 0; }
+@media (max-width: 560px) { .lyr-line { grid-template-columns: 1fr; gap: 0; } }
+.w { cursor: pointer; border-radius: 4px; }
+.w.known { border-bottom: 2px solid var(--turq-soft); }
+.w.known:hover { background: var(--turq-soft); }
+.pop { background: var(--turq-soft); border-radius: 12px; padding: 10px 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; position: sticky; top: 8px; z-index: 2; }
+.pop b { font-size: 1.1rem; }
+textarea, input, select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; width: 100%; }
+textarea { min-height: 200px; resize: vertical; }
+label { font-size: .85rem; color: var(--muted); display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+.edit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 560px) { .edit-grid { grid-template-columns: 1fr; } }
+
+.gl { display: flex; flex-direction: column; }
+.gl-item { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 12px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.gl-item:last-child { border-bottom: 0; }
+.gl-tr { font-weight: 600; color: var(--cobalt); }
+.gl-ru { min-width: 0; }
+.gl-note { grid-column: 1 / -1; font-size: .88rem; color: var(--muted); }
+.gl-phrase .gl-tr { color: var(--turq); }
+.badge { font-size: .72rem; padding: 2px 8px; border-radius: 99px; background: var(--turq-soft); color: var(--turq); white-space: nowrap; }
+.badge.weak { background: var(--pom-soft); color: var(--pom); }
+.say { padding: 4px 8px; font-size: .85rem; }
+
+/* lesson */
+.lesson { display: flex; flex-direction: column; gap: 12px; max-width: 68ch; }
+.lesson h3 { font: 400 1.25rem/1.25 var(--f-display); margin: 10px 0 0; color: var(--cobalt); }
+.lesson p { margin: 0; }
+.lesson .tbl { overflow-x: auto; }
+.lesson table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+.lesson th, .lesson td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.lesson th { font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+.ex { border-left: 3px solid var(--turq); padding: 6px 12px; background: var(--turq-soft); border-radius: 0 10px 10px 0; }
+.ex b { display: block; }
+.rule { background: var(--cobalt-soft); border-radius: 12px; padding: 12px 14px; }
+
+/* trainer */
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 24px 20px; display: flex; flex-direction: column; gap: 16px; }
+.q-dir { font-size: .8rem; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; margin: 0; }
+.q-word { font: 400 2.3rem/1.15 var(--f-display); margin: 0; overflow-wrap: anywhere; }
+.q-hint { color: var(--muted); font-size: .92rem; margin: 0; }
+.opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 480px) { .opts { grid-template-columns: 1fr; } }
+.opt { min-height: 62px; justify-content: center; text-align: center; font-size: 1.05rem; padding: 12px; }
+.opt.ok { background: var(--turq-soft); border-color: var(--turq); color: var(--ink); }
+.opt.bad { background: var(--pom-soft); border-color: var(--pom); color: var(--ink); }
+.score { display: flex; gap: 16px; flex-wrap: wrap; font-variant-numeric: tabular-nums; color: var(--muted); font-size: .9rem; }
+.score b { color: var(--ink); }
+.empty { text-align: center; color: var(--muted); padding: 24px 8px; }
+
+/* today */
+.today { background: var(--paper); border: 2px solid var(--cobalt); border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.today-head { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; }
+.today h2 { font: 400 1.5rem/1.2 var(--f-display); margin: 0; }
+.streak { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.streak b { font: 400 1.6rem/1 var(--f-display); color: var(--pom); }
+.week { display: flex; gap: 6px; }
+.day { width: 30px; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: .7rem; color: var(--muted); }
+.day i { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); display: block; }
+.day.done i { background: var(--pom); border-color: var(--pom); }
+.day.now i { border-color: var(--cobalt); }
+.steps { display: flex; flex-direction: column; gap: 8px; }
+.step { display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; align-items: center; padding: 12px; border: 1px solid var(--line); border-radius: 12px; text-decoration: none; color: var(--ink); }
+.step:hover { border-color: var(--cobalt); }
+.step .chk { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; font-weight: 700; color: #fff; }
+.step.done .chk { background: var(--turq); border-color: var(--turq); }
+.step b { display: block; }
+.step span { color: var(--muted); font-size: .88rem; }
+.step em { font-style: normal; color: var(--cobalt); font-weight: 600; white-space: nowrap; }
+.step.done em { color: var(--turq); }
+
+/* karaoke */
+.k-line { font: 400 1.6rem/1.35 var(--f-display); margin: 0; overflow-wrap: anywhere; }
+.gap { display: inline-block; min-width: 3.5em; border-bottom: 3px solid var(--pom); color: var(--pom); text-align: center; }
+.gap.ok { border-color: var(--turq); color: var(--turq); }
+.k-ru { color: var(--muted); margin: 0; }
+
+/* diary */
+.prompt { background: var(--cobalt-soft); border-radius: 12px; padding: 12px 14px; }
+.prompt b { display: block; font-size: 1.1rem; }
+.fix { display: flex; flex-direction: column; gap: 6px; }
+.fix-item { padding: 8px 12px; border-radius: 10px; background: var(--bg); }
+.fix-item s { color: var(--pom); }
+.fix-item ins { text-decoration: none; color: var(--turq); font-weight: 600; }
+.entry { border-top: 1px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.entry time { font-size: .8rem; color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) { .opt, .topic { transition: background .15s, border-color .15s; } }
+
+/* app: flash cards with spaced repetition, settings */
+.side { padding-top: max(14px, env(safe-area-inset-top, 0px)); }
+.main { padding-bottom: max(60px, env(safe-area-inset-bottom, 0px)); }
+.fc { width: 100%; min-height: 230px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center;
+  border: 2px solid var(--line); border-radius: 18px; background: var(--paper); padding: 24px 16px; cursor: pointer; color: var(--ink); }
+.fc.flipped { border-color: var(--cobalt); }
+.fc-front { font: 400 2rem/1.25 var(--f-display); overflow-wrap: anywhere; }
+.fc-back { font-size: 1.25rem; color: var(--ink); }
+.fc-note { color: var(--muted); font-size: .95rem; }
+.fc-tap { color: var(--muted); font-size: .85rem; }
+.fc-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.fc-btns button { min-height: 64px; justify-content: center; font-size: 1.1rem; font-weight: 600; }
+.btn-no { background: var(--pom-soft); border-color: var(--pom); }
+.btn-yes { background: var(--turq-soft); border-color: var(--turq); }
+.fc-bar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.fc-bar i { display: block; height: 100%; background: var(--turq); }
+.fc-meta { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: .9rem; flex-wrap: wrap; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field input, .fc-sel { font: inherit; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); width: 100%; }
+@media (max-width: 860px) { body:not([data-view="home"]) .side > .side-group:nth-child(n+3) { display: none; } }
+.steps-list { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 6px; }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="main"><div class="col">
+    <div id="status" class="status" hidden></div>
+    <div id="view"></div>
+  </div></main>
+</div>
+
+<script>
+(() => {
+  // ---------- state ----------
+  const FALLBACK = [];
+  let sets = FALLBACK.slice();
+  let progress = {};
+  let db = null, tts = null, sample = null;
+  let editing = null, popFor = null;
+  let daily = { days: {} };   // { days: { "YYYY-MM-DD": { words, karaoke, diary } } }
+  let diary = [];             // recent diary entries
+  const dayKey = (d = new Date()) => { const z = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`; };
+  const today = () => (daily.days || {})[dayKey()] || {};
+  function streak() {
+    const days = daily.days || {};
+    const d = new Date();
+    if (!didDay(days[dayKey(d)])) d.setDate(d.getDate() - 1);   // today not done yet: the streak is still alive
+    let n = 0;
+    while (didDay(days[dayKey(d)])) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
+  async function markDaily(part) {
+    const k = dayKey();
+    if ((daily.days[k] || {})[part]) return;
+    daily = { days: { ...daily.days, [k]: { ...(daily.days[k] || {}), [part]: true } } };
+    LS("daily", daily);
+  }
+  const tab = {};
+  let voicePref = "off";     // "off" | "claude" | name of a browser voice
+  try { voicePref = localStorage.getItem("sd-voice") || "off"; } catch (e) {}
+
+  const $ = (s, el = document) => el.querySelector(s);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const rich = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\*(.+?)\*/g, "<i>$1</i>");
+  const norm = s => String(s || "").toLocaleLowerCase("tr").replace(/[.,!?;:«»"“”()…\-–—']/g, " ").replace(/\s+/g, " ").trim();
+  const keyOf = w => norm(w.tr);
+  const byKind = k => sets.filter(s => s.kind === k).sort((a, b) => (a.order || 99) - (b.order || 99));
+  // Vinyl record, coloured like the song's cover on the home shelf.
+  let playingId = null;   // song whose record spins after «YouTube» / «Яндекс Музыка» was pressed
+  const songIdx = id => Math.max(0, byKind("song").findIndex(s => s.id === id));
+  const vinyl = (i, text, cls = "") => `<span class="vinyl ${cls}" aria-hidden="true"><span class="lab cv${i % 6}"><span>${esc(text)}</span></span></span>`;
+  function status(msg) { const el = $("#status"); el.textContent = msg || ""; el.hidden = !msg; }
+
+  // ---------- speech: the viewer picks a voice (browser Turkish voices or Claude), off by default ----------
+  let trVoices = [];
+  const hasSynth = "speechSynthesis" in window;
+  if (hasSynth) {
+    const pick = () => { try { trVoices = speechSynthesis.getVoices().filter(v => /^tr/i.test(v.lang)); } catch (e) {} };
+    pick(); try { speechSynthesis.addEventListener("voiceschanged", () => { pick(); if (parseRoute().v === "trener") renderTrainer(); }); } catch (e) {}
+  }
+  const browserVoice = () => trVoices.find(v => v.name === voicePref) || null;
+  let voiceTR = null;  // set per call from the preference
+  function stopSay() {
+    try { if (hasSynth) speechSynthesis.cancel(); } catch (e) {}
+    try { if (tts && tts.active()) tts.stop().catch(() => {}); } catch (e) {}
+  }
+  function say(text) {
+    stopSay();
+    if (voicePref === "off") return Promise.resolve();
+    voiceTR = browserVoice();
+    if (voiceTR) {
+      return new Promise(res => {
+        const u = new SpeechSynthesisUtterance(text);
+        u.voice = voiceTR; u.lang = voiceTR.lang; u.rate = 0.9;
+        u.onend = u.onerror = () => res();
+        speechSynthesis.speak(u);
+      });
+    }
+    if (voicePref === "claude" && tts) return tts.speak(text, { language: "tr", rate: 0.9 }).catch(() => {});
+    return Promise.resolve();
+  }
+  const canSay = () => voicePref === "claude" ? !!tts : !!browserVoice();
+
+  // ---------- words ----------
+  function allWords(setId) {
+    const seen = new Map();
+    for (const s of sets) {
+      if (setId && setId !== "all" && setId !== "today" && s.id !== setId) continue;
+      for (const w of (s.words || [])) {
+        if (!w || !w.tr || !w.ru) continue;
+        const k = keyOf(w);
+        if (!seen.has(k)) seen.set(k, { ...w, set: s.title });
+      }
+    }
+    return [...seen.values()];
+  }
+  function level(k) {
+    const p = progress[k]; if (!p) return "";
+    if (p.ok >= 3 && p.ok >= p.bad * 2) return "known";
+    if (p.bad > p.ok) return "weak";
+    return "";
+  }
+  const knownCount = setId => allWords(setId).filter(w => level(keyOf(w)) === "known").length;
+
+  // ---------- routing ----------
+  function parseRoute() {
+    const h = decodeURIComponent(location.hash.slice(1));
+    if (h === "trener") return { v: "trener", id: "all" };
+    if (h.startsWith("trener-")) return { v: "trener", id: h.slice(7) };
+    if (h.startsWith("set-")) return { v: "set", id: h.slice(4) };
+    if (h === "karaoke") return { v: "karaoke", id: "all" };
+    if (h.startsWith("karaoke-")) return { v: "karaoke", id: h.slice(8) };
+    if (h === "kartochki") return { v: "cards", id: "all" };
+    if (h.startsWith("kartochki-")) return { v: "cards", id: h.slice(10) };
+    if (h === "nastroiki") return { v: "settings" };
+    return { v: "home" };
+  }
+  let lastRouteKey = "";
+  function render() {
+    const r = parseRoute();
+    const key = r.v + ":" + (r.id || "");
+    if (key !== lastRouteKey) {
+      stopSay(); popFor = null;
+      if (r.v === "trener") { T.set = r.id; newRound(); }
+      if (r.v === "karaoke") { K.song = r.id; kNew(); }
+      if (r.v === "cards") cNew(r.id);
+      lastRouteKey = key;
+    }
+    document.body.dataset.view = r.v;
+    renderSide(r);
+    if (r.v === "trener") renderTrainer();
+    else if (r.v === "karaoke") renderKaraoke();
+    else if (r.v === "cards") renderCards();
+    else if (r.v === "settings") renderSettings();
+    else if (r.v === "set") renderSet(r.id);
+    else renderHome();
+  }
+  addEventListener("hashchange", () => { render(); scrollTo(0, 0); });
+
+  // ---------- side menu ----------
+  function renderSide(r) {
+    const cur = id => r.v === "set" && r.id === id ? ' aria-current="page"' : "";
+    const songs = byKind("song"), gram = byKind("grammar"), words = byKind("words");
+    $("#side").innerHTML = `
+      <div class="side-top">
+        <a class="brand" href="#home"><b>Şarkı Defteri</b><span>турецкий по песням</span></a>
+        <a class="train-btn" href="#trener"${r.v === "trener" && T.set === "all" ? ' aria-current="page"' : ""}>Тренажёр · все слова</a>
+      </div>
+      <div class="side-group"><h3>Занятия</h3><nav class="side-list">
+        <a href="#home"${r.v === "home" ? ' aria-current="page"' : ""}>Сегодня<small>${streak() ? "🔥 " + streak() + " дн. подряд" : "план на 10 минут"}</small></a>
+        <a href="#karaoke"${r.v === "karaoke" ? ' aria-current="page"' : ""}>Караоке<small>строки с пропусками</small></a>
+        <a href="#kartochki"${r.v === "cards" ? ' aria-current="page"' : ""}>Карточки<small>${dueCount("all") ? dueCount("all") + " к повтору" : "повтор слов"}</small></a>
+        <a href="#nastroiki"${r.v === "settings" ? ' aria-current="page"' : ""}>Настройки<small>ключ, обновить песни</small></a>
+      </nav></div>
+      <div class="side-group"><h3>Песни</h3><nav class="side-list">${songs.map((s, i) => `<a class="disc" href="#set-${esc(s.id)}"${cur(s.id)}>${vinyl(i, "", "xs" + (playingId === s.id ? " spin" : ""))}<span>${esc(s.title)}</span><small>${esc(s.artist || "")}</small></a>`).join("")}</nav></div>
+      <div class="side-group"><h3>Грамматика</h3><nav class="side-list">${gram.map(s => { const t = TOPIC_TILE[s.id]; return `<a href="#set-${esc(s.id)}"${cur(s.id)}>${esc(t ? t[1] : s.title)}<small>${esc(t ? t[0] : "")}</small></a>`; }).join("")}</nav></div>
+      <div class="side-group"><h3>Слова</h3><nav class="side-list">${words.map(s => `<a href="#set-${esc(s.id)}"${cur(s.id)}>${esc(s.title)}<small>${allWords(s.id).length} слов</small></a>`).join("")}</nav></div>`;
+  }
+
+  // ---------- today plan ----------
+  function todayHTML() {
+    const t = today(), s = streak();
+    const names = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
+    const now = new Date();
+    const monday = new Date(now); monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+    const week = names.map((n, i) => {
+      const d = new Date(monday); d.setDate(monday.getDate() + i);
+      const k = dayKey(d);
+      const done = didDay((daily.days || {})[k]);
+      return `<div class="day${done ? " done" : ""}${k === dayKey() ? " now" : ""}"><i></i>${n}</div>`;
+    }).join("");
+    const hasLyrics = sets.some(x => x.kind === "song" && (x.tr || "").trim());
+    const step = (done, href, title, sub, cta) => `<a class="step${done ? " done" : ""}" href="${href}"><span class="chk">${done ? "✓" : ""}</span><div><b>${title}</b><span>${sub}</span></div><em>${done ? "готово" : cta}</em></a>`;
+    const all = t.words && t.karaoke && t.cards;
+    return `<section class="today">
+      <div class="today-head">
+        <div><p class="eyebrow">Bugün · сегодня</p><h2>${all ? "На сегодня всё! Aferin!" : "План на 10 минут"}</h2></div>
+        <div class="streak"><b>🔥 ${s}</b><span>${s === 1 ? "день" : s >= 2 && s <= 4 ? "дня" : "дней"} подряд</span></div>
+      </div>
+      <div class="week" aria-label="Эта неделя">${week}</div>
+      <div class="steps">
+        ${step(t.words, "#trener-today", "Повторить 15 слов", "забытые и трудные слова — первыми · этот шаг держит серию дней", "начать")}
+        ${step(t.karaoke, "#karaoke", "Караоке: 5 строк", hasLyrics ? "угадать пропущенное слово в строке песни" : "сначала вставьте текст хотя бы одной песни", "петь")}
+        ${step(t.cards, "#kartochki", "Карточки", dueCount("all") ? dueCount("all") + " слов ждут повтора" : "новые слова по 10 в день", "открыть")}
+      </div>
+    </section>`;
+  }
+
+  // ---------- home ----------
+  // Grammar mosaic: each topic gets a short Turkish "tile" label and a chapter.
+  const TOPIC_TILE = {
+    padezhi: ["-a -da -dan", "Куда, где, откуда"], genis: ["-ır", "Широкое время"], vopros: ["mı?", "Вопросы"], varyok: ["var · yok", "Есть и нет"], kendi: ["kendi", "Сам, себя"], ekfiil: ["-yım", "Я есть: «я в огне»"],
+    lisiz: ["-lı -sız", "С и без"], isim: ["-ış", "Действие как слово"], daki: ["-daki", "Который в / на"], etmek: ["+ etmek", "Глаголы-пары"],
+    "ne-mogu": ["-ama", "Не могу"], prikaz: ["sus!", "Просьбы и запреты"], pust: ["-sın", "Пусть…"], passiv: ["-ıl", "Сделано (пассив)"], mis: ["-mış", "Оказывается"],
+    prichastiya: ["-an -dığ", "Который…"], ipmadan: ["-ıp", "Сделав и…"], ken: ["-ken", "Когда, пока"], by: ["-sa -rdı", "Бы, если бы"], dazhe: ["bile", "Даже если"],
+    gecmis: ["-ıyordu", "Бывало и было"], arak: ["-arak", "Делая"], gibi: ["gibi", "Как, словно"], gelecek: ["-ecek", "Будущее"],
+  };
+  const CHAPTERS = [
+    { n: 1, name: "Фундамент", sub: "падежи, время, вопросы", ids: ["padezhi", "ekfiil", "genis", "gecmis", "gelecek", "vopros", "varyok", "kendi"] },
+    { n: 2, name: "Строим слова", sub: "суффиксы, из которых растут новые слова", ids: ["lisiz", "isim", "daki", "etmek"] },
+    { n: 3, name: "Оттенки глагола", sub: "могу, пусть, сделано, оказывается", ids: ["ne-mogu", "prikaz", "pust", "passiv", "mis"] },
+    { n: 4, name: "Длинные фразы", sub: "«который», «когда», «если бы»", ids: ["prichastiya", "ipmadan", "arak", "ken", "by", "dazhe", "gibi"] },
+  ];
+  function wordOfDay() {
+    const pool = byKind("song").flatMap(s => (s.words || []).filter(w => w.tr && w.ru && !w.tr.endsWith("-")).map(w => ({ ...w, song: s.title })));
+    if (!pool.length) return null;
+    return pool[Math.floor(Date.now() / 864e5) % pool.length];
+  }
+  let wodOpen = false;
+  function renderHome() {
+    const gram = byKind("grammar"), songs = byKind("song");
+    const total = allWords().length;
+    const hour = new Date().getHours();
+    const hello = hour < 11 ? "Günaydın" : hour < 18 ? "İyi günler" : "İyi akşamlar";
+    const pct = id => { const n = allWords(id).length; return n ? Math.round(knownCount(id) / n * 100) : 0; };
+    const shelf = songs.map((s, i) => `<a class="rec" href="#set-${esc(s.id)}">
+        <div class="cover cv${i % 6}"><small>${esc(s.artist || "")}</small><b>${esc(s.title)}</b></div>
+        <div class="bar" aria-label="Выучено ${pct(s.id)}%"><i style="width:${pct(s.id)}%"></i></div>
+        <span class="rec-meta">${allWords(s.id).length} слов · ${pct(s.id)}%</span></a>`).join("");
+    const byId = new Map(gram.map(g => [g.id, g]));
+    const placed = new Set();
+    let nextMarked = false;
+    const tile = g => {
+      placed.add(g.id);
+      const [tag, nm] = TOPIC_TILE[g.id] || [g.title.split(":")[0], g.title];
+      const p = pct(g.id);
+      const isNext = !nextMarked && p < 60; if (isNext) nextMarked = true;
+      return `<a class="tile${isNext ? " next" : ""}" href="#set-${esc(g.id)}" style="--p:${p}" title="${esc(g.title)}">
+        <span class="ring" aria-label="Выучено ${p}%"></span>
+        <span class="tag">${esc(tag)}</span>${isNext ? `<span class="nx">▶ дальше</span>` : ""}<span class="nm">${esc(nm)}</span></a>`;
+    };
+    const chapters = CHAPTERS.map(c => {
+      const list = c.ids.map(id => byId.get(id)).filter(Boolean);
+      if (!list.length) return "";
+      const done = list.filter(g => pct(g.id) >= 60).length;
+      return `<div class="chapter ch${c.n}"><div class="ch-head"><b>${c.n}. ${c.name}</b><span>${c.sub} · пройдено ${done} из ${list.length}</span></div>
+        <div class="mosaic">${list.map(tile).join("")}</div></div>`;
+    }).join("");
+    const rest = gram.filter(g => !placed.has(g.id));
+    const restHTML = rest.length ? `<div class="chapter ch1"><div class="ch-head"><b>Новые темы</b></div><div class="mosaic">${rest.map(tile).join("")}</div></div>` : "";
+    const w = wordOfDay();
+    $("#view").innerHTML = `
+      <section class="hero2">
+        <div class="tiles" aria-hidden="true"></div>
+        <div class="hero2-body">
+          <div><p class="eyebrow">${hello}!</p><h1>Şarkı <span>Defteri</span></h1><p class="tr-line">Türkçeyi şarkılarla öğreniyoruz</p></div>
+          <div class="stats"><div><b>${songs.length}</b><span>песен</span></div><div><b>${gram.length}</b><span>тем</span></div><div><b>${total}</b><span>слов и фраз</span></div><div><b>${knownCount()}</b><span>выучено</span></div></div>
+        </div>
+      </section>
+      ${todayHTML()}
+      <div class="sec-head"><h2 class="sec-title" style="margin:0">Песни</h2><span class="note">листайте вбок →</span></div>
+      <div class="shelf">${shelf}</div>
+      ${w ? `<button class="wod${wodOpen ? "" : " closed"}" data-act="wod" aria-expanded="${wodOpen}">
+        <span class="eyebrow lbl">Слово дня · ${esc(w.song)}</span>
+        <span class="w-tr">${esc(w.tr)}</span>
+        <span class="w-ru"><b>${esc(w.ru)}</b>${wodOpen ? esc(w.note || "") : "нажмите, чтобы открыть перевод"}</span>
+      </button>` : ""}
+      <div class="sec-head"><h2 class="sec-title" style="margin:0">Грамматика</h2><span class="note">${gram.length} тем · кольцо — сколько выучено</span></div>
+      ${chapters}${restHTML}`;
+  }
+
+  // ---------- set page ----------
+  function lyricsHTML(s) {
+    const junk = l => !l.trim() || /текст песни|перевод на|lyrics|https?:\/\//i.test(l);
+    const trL = (s.tr || "").split("\n").filter(l => !junk(l));
+    let ruL = (s.ru || "").split("\n").filter(l => !junk(l));
+    if (ruL.length === trL.length + 1) ruL = ruL.slice(1);
+    const dict = new Set(allWords().map(keyOf));
+    const n = Math.max(trL.length, ruL.length);
+    let out = "";
+    for (let i = 0; i < n; i++) {
+      const t = trL[i] || "", r = ruL[i] || "";
+      const words = t.split(/(\s+)/).map(tok => {
+        if (!tok.trim()) return tok;
+        const k = norm(tok);
+        return `<span class="w${dict.has(k) ? " known" : ""}" data-k="${esc(k)}">${esc(tok)}</span>`;
+      }).join("");
+      out += `<div class="lyr-line"><div class="lyr-tr">${words}</div><div class="lyr-ru">${esc(r)}</div></div>`;
+    }
+    return out;
+  }
+  function popHTML() {
+    if (!popFor) return "";
+    const w = allWords().find(x => keyOf(x) === popFor);
+    if (!w) return `<div class="pop"><b>${esc(popFor)}</b><span>Этого слова пока нет в разборе.</span></div>`;
+    return `<div class="pop"><b>${esc(w.tr)}</b><span>${esc(w.ru)}</span>${w.note ? `<span class="note">${esc(w.note)}</span>` : ""}${canSay() ? `<button class="say" data-say="${esc(w.tr)}" aria-label="Послушать">🔊</button>` : ""}</div>`;
+  }
+  function glossHTML(s) {
+    const ws = (s.words || []).filter(w => w && w.tr);
+    if (!ws.length) return `<p class="note">Слов пока нет.</p>`;
+    return `<div class="gl">` + ws.map(w => {
+      const lv = level(keyOf(w));
+      const badge = lv === "known" ? '<span class="badge">знаю</span>' : lv === "weak" ? '<span class="badge weak">повторить</span>' : "<span></span>";
+      return `<div class="gl-item${w.tr.trim().includes(" ") ? " gl-phrase" : ""}"><span class="gl-tr">${esc(w.tr)}${canSay() ? ` <button class="say" data-say="${esc(w.tr)}" aria-label="Послушать">🔊</button>` : ""}</span><span class="gl-ru">${esc(w.ru)}</span>${badge}${w.note ? `<span class="gl-note">${esc(w.note)}</span>` : ""}</div>`;
+    }).join("") + `</div>`;
+  }
+  function lessonHTML(s) {
+    if (!Array.isArray(s.lesson)) return "";
+    return `<div class="lesson">` + s.lesson.map(b => {
+      if (b.t === "h") return `<h3>${rich(b.text)}</h3>`;
+      if (b.t === "rule") return `<div class="rule">${rich(b.text)}</div>`;
+      if (b.t === "ex") return `<div class="ex"><b>${rich(b.tr)}</b>${rich(b.ru)}</div>`;
+      if (b.t === "table" && Array.isArray(b.rows)) {
+        const [head, ...rows] = b.rows;
+        return `<div class="tbl"><table><thead><tr>${head.map(c => `<th>${rich(c)}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${rich(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+      }
+      return `<p>${rich(b.text)}</p>`;
+    }).join("") + `</div>`;
+  }
+
+  function renderSet(id) {
+    const s = sets.find(x => x.id === id);
+    if (!s) { $("#view").innerHTML = `<div class="page empty">Такой страницы нет. <a href="#home">На главную</a></div>`; return; }
+    const nWords = (s.words || []).length;
+    const train = nWords ? `<a class="btn btn-main" href="#trener-${esc(s.id)}">Тренировать (${allWords(s.id).length})</a><a class="btn" href="#kartochki-${esc(s.id)}">Карточки</a>` : "";
+    let html = "";
+    if (s.kind === "song") {
+      const hasText = (s.tr || "").trim().length > 0;
+      const isEdit = editing === s.id || !hasText;
+      const view = tab[s.id] || "text";
+      let body;
+      if (view === "words") body = glossHTML(s) + `<a class="btn btn-main cta" href="#trener-${esc(s.id)}">Прочитала — тренировать слова этой песни (${allWords(s.id).length}) ▶</a>`;
+      else if (isEdit) body = `<p class="note">${hasText ? "Измените текст и сохраните." : "Вставьте текст песни и перевод, которые вы скопировали, и нажмите «Сохранить». Строки встанут парами: слева турецкий, справа русский."}</p>
+        <div class="edit-grid">
+          <label>Турецкий текст<textarea id="ed-tr" placeholder="Вставьте турецкий текст">${esc(s.tr)}</textarea></label>
+          <label>Русский перевод<textarea id="ed-ru" placeholder="Вставьте перевод">${esc(s.ru)}</textarea></label>
+        </div>
+        <div class="row"><button class="btn-main" data-act="save" data-id="${esc(s.id)}">Сохранить</button>${hasText ? `<button data-act="cancel">Отмена</button>` : ""}</div>`;
+      else body = `${popHTML()}<div class="lyrics">${lyricsHTML(s)}</div>
+        <div class="row"><button data-act="edit" data-id="${esc(s.id)}">Изменить текст</button></div>`;
+      html = `<article class="page">
+        <div class="page-head"><div class="song-hero">${vinyl(songIdx(s.id), s.title.charAt(0), playingId === s.id ? "spin" : "slow")}<div><p class="eyebrow">Песня ${s.order || ""}${playingId === s.id ? ` · <span class="playing">♪ играет</span>` : ""}</p><h2>${esc(s.title)}</h2>${s.artist ? `<p class="artist">${esc(s.artist)}</p>` : ""}</div></div>
+          <div class="row">${s.youtube ? `<a class="btn btn-yt" data-play="${esc(s.id)}" href="${esc(s.youtube)}" target="_blank" rel="noopener">▶ YouTube</a>` : ""}<a class="btn btn-ym" data-play="${esc(s.id)}" href="${esc(s.yandex || "https://music.yandex.ru/search?text=" + encodeURIComponent((s.artist || "") + " " + s.title))}" target="_blank" rel="noopener">♫ Яндекс Музыка</a>${s.lyrhub ? `<a class="btn" href="${esc(s.lyrhub)}" target="_blank" rel="noopener">📄 Текст и перевод</a>` : ""}${train}</div></div>
+        ${Array.isArray(s.videos) && s.videos.length ? `<details class="vids"><summary>Другие видео (${s.videos.length})</summary><div class="vid-list">${s.videos.map(v => `<a class="vid" href="${esc(v.url)}" target="_blank" rel="noopener"><span class="vid-t">▶ ${esc(v.title)}</span><span class="vid-n">${esc(v.note || "")}</span></a>`).join("")}</div></details>` : ""}
+        <details class="note tip"><summary>Как петь по тексту, пока играет песня</summary>
+          <p><b>С телефона</b> удобнее всего «♫ Яндекс Музыка»: музыка играет в фоне, а вы читаете текст здесь. Приложение YouTube без подписки Premium в фоне останавливается. На iPhone YouTube можно слушать в фоне через Safari: откройте песню в Safari (не в приложении YouTube), включите, выйдите на главный экран, откройте Пункт управления (свайп сверху справа) и нажмите ▶ — музыка продолжит играть, а вы открываете тетрадь. На Android можно ещё разделить экран: сверху YouTube, снизу тетрадь.</p>
+          <p><b>На компьютере:</b> в Яндекс Браузере — кнопка «Видео в отдельном окне» над видео, в Chrome — два раза правой кнопкой по видео → «Картинка в картинке».</p>
+        </details>
+        <div class="seg" role="group" aria-label="Что показать">
+          <button data-act="tab" data-v="text" data-id="${esc(s.id)}" aria-pressed="${view === "text"}">Текст</button>
+          <button data-act="tab" data-v="words" data-id="${esc(s.id)}" aria-pressed="${view === "words"}">Разбор слов (${nWords})</button>
+          <a class="go" href="#trener-${esc(s.id)}">Тренажёр ▶</a>
+        </div>
+        ${body}
+      </article>`;
+    } else if (s.kind === "grammar") {
+      html = `<article class="page">
+        <div class="page-head"><div><p class="eyebrow">Грамматика</p><h2>${esc(s.title)}</h2>${s.artist ? `<p class="artist">${esc(s.artist)}</p>` : ""}</div><div class="row">${train}</div></div>
+        ${lessonHTML(s)}
+        <h3 class="sec-title" style="font-size:1.2rem">Примеры для тренажёра (${nWords})</h3>
+        ${glossHTML(s)}
+      </article>`;
+    } else {
+      html = `<article class="page">
+        <div class="page-head"><div><p class="eyebrow">Слова</p><h2>${esc(s.title)}</h2></div><div class="row">${train}</div></div>
+        <p class="note">Слова не из песен. Впишите слово и перевод — они сразу попадут в тренажёр.</p>
+        <div class="row" style="align-items:flex-end">
+          <label>Турецкий<input id="nw-tr" autocomplete="off"></label>
+          <label>Русский<input id="nw-ru" autocomplete="off"></label>
+          <button class="btn-main" data-act="addword" data-id="${esc(s.id)}">Добавить</button>
+        </div>
+        ${glossHTML(s)}
+      </article>`;
+    }
+    $("#view").innerHTML = html;
+  }
+
+  // ---------- writes ----------
+  let progTimer = null, progBusy = false;
+  function saveProgress() { LS("progress", progress); }
+  async function saveSet(id, patch) {
+    const s = sets.find(x => x.id === id); if (!s) return false;
+    Object.assign(s, patch);
+    const ed = LS("edits") || {}; ed[id] = { ...(ed[id] || {}), ...patch }; LS("edits", ed);
+    status("Сохранено только на этом телефоне. Чтобы правка попала и в тетрадь Claude — напишите её Claude.");
+    return true;
+  }
+
+  // ---------- clicks ----------
+  document.addEventListener("click", async ev => {
+    const lt = ev.target.closest("[data-letter]");
+    if (lt) {
+      const inp = $("#w-in"); if (!inp) return;
+      const s = inp.selectionStart ?? inp.value.length, e2 = inp.selectionEnd ?? s;
+      inp.value = inp.value.slice(0, s) + lt.dataset.letter + inp.value.slice(e2);
+      inp.focus(); inp.setSelectionRange(s + 1, s + 1);
+      return;
+    }
+    const pl = ev.target.closest("[data-play]");
+    if (pl) { playingId = pl.dataset.play; setTimeout(render, 50); return; }   // the link still opens; the record starts spinning
+    const sayBtn = ev.target.closest("[data-say]");
+    if (sayBtn) { ev.stopPropagation(); say(sayBtn.dataset.say); return; }
+    const w = ev.target.closest(".w");
+    if (w) {
+      popFor = popFor === w.dataset.k ? null : w.dataset.k;
+      render();
+      if (popFor && canSay()) { const hit = allWords().find(x => keyOf(x) === popFor); if (hit) say(hit.tr); }
+      return;
+    }
+    const a = ev.target.closest("[data-act]"); if (!a) return;
+    const id = a.dataset.id, act = a.dataset.act;
+    if (act === "wod") { wodOpen = !wodOpen; renderHome(); const w = wordOfDay(); if (wodOpen && w && canSay()) say(w.tr); }
+    else if (act === "tab") { tab[id] = a.dataset.v; render(); }
+    else if (act === "edit") { editing = id; render(); }
+    else if (act === "cancel") { editing = null; render(); }
+    else if (act === "save") {
+      a.disabled = true;
+      await saveSet(id, { tr: $("#ed-tr").value, ru: $("#ed-ru").value });
+      editing = null; render();
+    }
+    else if (act === "addword") {
+      const tr = $("#nw-tr").value.trim(), ru = $("#nw-ru").value.trim();
+      if (!tr || !ru) { status("Впишите слово и перевод."); return; }
+      const s = sets.find(x => x.id === id);
+      await saveSet(id, { words: [...(s.words || []).filter(x => keyOf(x) !== norm(tr)), { tr, ru, note: "" }] });
+      status(""); render();
+    }
+    else if (act === "mode") { T.mode = a.dataset.v; T.cur = null; stopSay(); renderTrainer(); }
+    else if (act === "opt") answer(+a.dataset.i);
+    else if (act === "w-skip") checkWritten(true);
+    else if (act === "answer") { T.answer = a.dataset.v; try { localStorage.setItem("sd-answer", T.answer); } catch (e) {} T.cur = null; stopSay(); renderTrainer(); }
+    else if (act === "next") { stopSay(); T.cur = null; renderTrainer(); }
+    else if (act === "again") { newRound(); renderTrainer(); }
+    else if (act === "finish") { newRound(); location.hash = "#home"; }
+    else if (act === "k-opt") kAnswer(+a.dataset.i);
+    else if (act === "k-next") { K.q = null; renderKaraoke(); }
+    else if (act === "k-again") { kNew(); renderKaraoke(); }
+    else if (act === "c-flip") { C.flipped = !C.flipped; renderCards(); if (C.flipped && C.dir === "ru" && canSay()) say(C.queue[C.i].tr); }
+    else if (act === "c-yes") cAnswer(true);
+    else if (act === "c-no") cAnswer(false);
+    else if (act === "c-dir") { C.dir = C.dir === "tr" ? "ru" : "tr"; LS("card-dir", C.dir); C.flipped = false; renderCards(); }
+    else if (act === "c-more") { C.extra += 10; cNew(C.set); renderCards(); }
+    else if (act === "c-again") { cNew(C.set); renderCards(); }
+    else if (act === "tok-save") tokenSave();
+    else if (act === "tok-forget") { if (confirm("Удалить ключ с этого телефона?")) { localStorage.removeItem("sd-token"); renderSettings(); } }
+    else if (act === "reload") loadData(true);
+    else if (act === "d-add") diaryAdd(a);
+  });
+
+  // ---------- trainer ----------
+  const roundSize = () => T.set === "today" ? 15 : 25;
+  const T = { mode: "mix", set: "all", cur: null, right: 0, total: 0, streak: 0, lastKey: null, mistakes: [], answer: "auto" };
+  // How to answer RU → TR: "auto" = choose while the word is new, write once it was guessed twice; or always "choose" / "write".
+  try { T.answer = localStorage.getItem("sd-answer") || "auto"; } catch (e) {}
+  const deacc = s => norm(s).replace(/ç/g, "c").replace(/ş/g, "s").replace(/ğ/g, "g").replace(/ı/g, "i").replace(/ö/g, "o").replace(/ü/g, "u").replace(/[âà]/g, "a").replace(/î/g, "i").replace(/û/g, "u");
+  const writable = w => { const t = w.tr.trim(); return !t.endsWith("-") && t.split(/\s+/).length <= 3; };
+  function newRound() { stopSay(); T.right = 0; T.total = 0; T.streak = 0; T.mistakes = []; T.cur = null; }
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  function pickQuestion() {
+    const pool = allWords(T.set);
+    if (pool.length < 2 || allWords().length < 4) return null;
+    const weighted = pool.map(w => {
+      const p = progress[keyOf(w)] || { ok: 0, bad: 0 };
+      let wt = 1 + p.bad * 2 - p.ok * 0.4; if (wt < 0.25) wt = 0.25;
+      // spaced repetition: unseen words and words not seen for days come up more often
+      if (!p.t) wt += 1.2; else wt += Math.min(3, (Date.now() - p.t) / 864e5 * 0.4);
+      if (keyOf(w) === T.lastKey) wt = 0.01;
+      return [w, wt];
+    });
+    let r = Math.random() * weighted.reduce((a, [, x]) => a + x, 0), w = weighted[0][0];
+    for (const [cand, x] of weighted) { r -= x; if (r <= 0) { w = cand; break; } }
+    const dir = T.mode === "mix" ? (Math.random() < 0.5 ? "tr" : "ru") : T.mode;
+    const field = dir === "tr" ? "ru" : "tr";
+    const others = (pool.length >= 4 ? pool : allWords()).filter(x => keyOf(x) !== keyOf(w) && x[field] !== w[field]);
+    const picked = [];
+    for (const o of others.sort(() => Math.random() - 0.5)) { if (picked.length === 3) break; if (!picked.some(p => p[field] === o[field])) picked.push(o); }
+    const opts = [w, ...picked].sort(() => Math.random() - 0.5);
+    const seen = progress[keyOf(w)] || { ok: 0 };
+    const write = dir === "ru" && writable(w) && (T.answer === "write" || (T.answer === "auto" && seen.ok >= 2));
+    return { w, dir, opts, correct: opts.indexOf(w), chosen: null, write, typed: "", almost: false };
+  }
+  function checkWritten(skip) {
+    const q = T.cur; if (!q || !q.write || q.chosen !== null) return;
+    const typed = skip ? "" : ($("#w-in") ? $("#w-in").value : "");
+    if (!skip && !typed.trim()) { $("#w-in")?.focus(); return; }
+    q.typed = typed;
+    let right = norm(typed) === norm(q.w.tr);
+    if (!right && typed.trim() && deacc(typed) === deacc(q.w.tr)) { right = true; q.almost = true; }
+    answer(right ? q.correct : -1);
+  }
+  async function answer(i) {
+    const q = T.cur; if (!q || q.chosen !== null) return;
+    q.chosen = i; T.total++;
+    const k = keyOf(q.w); const p = progress[k] || { ok: 0, bad: 0 };
+    const right = i === q.correct;
+    p.t = Date.now();
+    if (right) { T.right++; T.streak++; p.ok++; }
+    else { T.streak = 0; p.bad++; if (!T.mistakes.some(m => keyOf(m) === k)) T.mistakes.push({ tr: q.w.tr, ru: q.w.ru, note: q.w.note }); }
+    progress[k] = p; T.lastKey = k; saveProgress();
+    renderTrainer();
+    const spoken = canSay() ? say(q.w.tr) : Promise.resolve();
+    if (right && !q.almost) {
+      // move on when the word has been heard (at most 3 s), never before 0.9 s
+      await Promise.all([Promise.race([spoken, sleep(3000)]), sleep(900)]);
+      if (T.cur === q) { stopSay(); T.cur = null; renderTrainer(); }
+    }
+  }
+  function renderTrainer() {
+    const v = $("#view");
+    const opt = (id, title) => `<option value="${esc(id)}" ${T.set === id ? "selected" : ""}>${esc(title)} (${allWords(id).length})</option>`;
+    const groups = [["song", "Песни"], ["grammar", "Грамматика"], ["words", "Слова"]].map(([k, l]) => {
+      const list = byKind(k).filter(s => (s.words || []).length);
+      return list.length ? `<optgroup label="${l}">${list.map(s => opt(s.id, s.title)).join("")}</optgroup>` : "";
+    }).join("");
+    const finished = T.total >= roundSize() && (!T.cur || T.cur.chosen === null);
+    if (finished) T.cur = null;
+    else if (!T.cur) T.cur = pickQuestion();
+    const q = T.cur;
+    let card;
+    if (finished) {
+      if (T.set === "today") markDaily("words");
+      const pct = Math.round(T.right / T.total * 100);
+      const mood = pct >= 90 ? "Отлично! Harika!" : pct >= 70 ? "Хорошо! Çok iyi!" : "Неплохо — ошибки повторим. Devam!";
+      card = `<div class="card">
+        <p class="q-dir">Итог тренировки</p>
+        <div class="result-disc">${vinyl(songIdx(T.set), `${T.right}/${T.total}`, (pct >= 90 ? "gold" : pct >= 70 ? "silver" : "") + " spin")}
+          <div><p class="q-word" style="margin:0">${pct >= 90 ? "Золотая пластинка!" : pct >= 70 ? "Серебряная пластинка!" : `${T.right} из ${T.total}`}</p>
+          <p style="margin:6px 0 0">${mood} Правильно: <b>${T.right}</b>, с ошибкой: <b>${T.total - T.right}</b>.</p>
+          ${pct < 90 ? `<p class="note" style="margin-top:4px">${pct >= 70 ? "Ещё немного — и будет золотая (от 90%)." : "Серебряная — от 70%, золотая — от 90%."}</p>` : ""}</div></div>
+        ${T.mistakes.length ? `<div><p class="eyebrow" style="margin-bottom:6px">Повторите эти слова</p><div class="gl">${T.mistakes.map(m => `<div class="gl-item"><span class="gl-tr">${esc(m.tr)}</span><span class="gl-ru">${esc(m.ru)}</span><span></span>${m.note ? `<span class="gl-note">${esc(m.note)}</span>` : ""}</div>`).join("")}</div></div>` : `<p class="note">Ни одной ошибки.</p>`}
+        <div class="row"><button class="btn-main" data-act="again">Продолжить: ещё ${roundSize()}</button><button data-act="finish">Закончить на сегодня</button></div>
+        <p class="note">Слова с ошибками в следующих раундах будут выпадать чаще.</p>
+      </div>`;
+    } else if (!q) card = `<div class="card empty">Для тренажёра нужно хотя бы 4 слова. Добавьте песню или слова — и возвращайтесь.</div>`;
+    else if (q.write) {
+      const done = q.chosen !== null, ok = q.chosen === q.correct;
+      card = `<div class="card">
+        <p class="q-dir">Слово ${Math.min(T.total + (done ? 0 : 1), roundSize())} из ${roundSize()} · напишите по-турецки · ${esc(q.w.set)}</p>
+        <p class="q-word">${esc(q.w.ru)}</p>
+        ${done ? `
+          ${q.typed.trim() ? `<p class="typed ${ok ? "ok" : "bad"}">${esc(q.typed)}</p>` : ""}
+          <p class="answer-line">${ok ? (q.almost ? "Почти! Слово верное, проверьте буквы:" : "Верно!") : "Правильно:"} <b>${esc(q.w.tr)}</b> ${canSay() ? `<button class="say" data-say="${esc(q.w.tr)}" aria-label="Послушать">🔊</button>` : ""}</p>
+          ${q.w.note ? `<p class="q-hint">${esc(q.w.note)}</p>` : ""}
+          ${!ok || q.almost ? `<button class="btn-main" data-act="next">Дальше</button>` : ""}`
+        : `<form id="w-form" class="w-form" autocomplete="off">
+            <input id="w-in" class="w-in" lang="tr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="ваш ответ по-турецки" aria-label="Ответ по-турецки">
+            <div class="letters">${["ç", "ş", "ğ", "ı", "İ", "ö", "ü"].map(l => `<button type="button" class="letter" data-letter="${l}">${l}</button>`).join("")}</div>
+            <div class="row"><button type="submit" class="btn-main">Проверить</button><button type="button" data-act="w-skip">Не знаю</button></div>
+          </form>`}
+      </div>`;
+    }
+    else {
+      const field = q.dir === "tr" ? "ru" : "tr";
+      card = `<div class="card">
+        <p class="q-dir">Слово ${Math.min(T.total + (q.chosen === null ? 1 : 0), roundSize())} из ${roundSize()} · ${q.dir === "tr" ? "турецкий → русский" : "русский → турецкий"} · ${esc(q.w.set)}</p>
+        <p class="q-word">${esc(q.dir === "tr" ? q.w.tr : q.w.ru)} ${q.dir === "tr" && canSay() ? `<button class="say" data-say="${esc(q.w.tr)}" aria-label="Послушать">🔊</button>` : ""}</p>
+        ${q.chosen !== null && q.w.note ? `<p class="q-hint"><b>${esc(q.w.tr)}</b> — ${esc(q.w.note)}</p>` : ""}
+        <div class="opts">${q.opts.map((o, i) => {
+          let cls = "opt";
+          if (q.chosen !== null) { if (i === q.correct) cls += " ok"; else if (i === q.chosen) cls += " bad"; }
+          return `<button class="${cls}" data-act="opt" data-i="${i}" ${q.chosen !== null ? "disabled" : ""}>${esc(o[field])}</button>`;
+        }).join("")}</div>
+        ${q.chosen !== null && q.chosen !== q.correct ? `<button class="btn-main" data-act="next">Дальше</button>` : ""}
+      </div>`;
+    }
+    const trSet = sets.find(x => x.id === T.set);
+    let head;
+    if (trSet) {
+      const n = allWords(trSet.id).length, k = knownCount(trSet.id), p = n ? Math.round(k / n * 100) : 0;
+      head = `<div class="tr-head">${trSet.kind === "song" ? vinyl(songIdx(trSet.id), trSet.title.charAt(0), "slow") : ""}
+        <div><p class="eyebrow">Тренажёр · ${trSet.kind === "song" ? "одна песня" : trSet.kind === "grammar" ? "одна тема" : "набор слов"}</p>
+          <h2 class="sec-title" style="margin:0">${esc(trSet.title)}</h2>
+          <div class="bar"><i style="width:${p}%"></i></div>
+          <span class="note">Выучено ${k} из ${n} · <a href="#set-${esc(trSet.id)}">← к ${trSet.kind === "song" ? "песне" : "теме"}</a> · <a href="#trener">все слова сразу</a></span></div></div>`;
+    } else {
+      head = `<div><p class="eyebrow">Тренажёр · ${T.set === "today" ? "план на сегодня" : "все песни и темы"}</p><h2 class="sec-title" style="margin:0">${T.set === "today" ? "15 слов на сегодня" : "Все слова"}</h2>
+        <p class="note" style="margin-top:4px">Хотите по одной песне? Выберите её в списке «Что повторяем» или нажмите «Тренажёр ▶» на странице песни.</p></div>`;
+    }
+    v.innerHTML = `<div style="display:flex;flex-direction:column;gap:14px">
+      ${head}
+      <div class="seg" role="group" aria-label="Направление">
+        <button data-act="mode" data-v="tr" aria-pressed="${T.mode === "tr"}">TR → RU</button>
+        <button data-act="mode" data-v="ru" aria-pressed="${T.mode === "ru"}">RU → TR</button>
+        <button data-act="mode" data-v="mix" aria-pressed="${T.mode === "mix"}">Вперемешку</button>
+      </div>
+      ${T.mode !== "tr" ? `<div class="seg seg-sm" role="group" aria-label="Как отвечать по-турецки">
+        <button data-act="answer" data-v="auto" aria-pressed="${T.answer === "auto"}">Сам решай</button>
+        <button data-act="answer" data-v="choose" aria-pressed="${T.answer === "choose"}">Выбирать</button>
+        <button data-act="answer" data-v="write" aria-pressed="${T.answer === "write"}">Писать</button>
+      </div>` : ""}
+      <div class="row" style="align-items:flex-end">
+        <label>Что повторяем<select id="tr-set">${T.set === "today" ? '<option value="today" selected>План на сегодня (15 слов)</option>' : ""}<option value="all" ${T.set === "all" ? "selected" : ""}>Все слова (${allWords().length})</option>${groups}</select></label>
+        <label>Озвучка<select id="tr-voice">
+          <option value="off" ${voicePref === "off" ? "selected" : ""}>Выключена</option>
+          ${trVoices.map(v => `<option value="${esc(v.name)}" ${voicePref === v.name ? "selected" : ""}>${esc(v.name)}</option>`).join("")}
+          ${tts ? `<option value="claude" ${voicePref === "claude" ? "selected" : ""}>Голос Claude (с задержкой)</option>` : ""}
+        </select></label>
+      </div>
+      ${card}
+      <div class="score"><span>Раунд: <b>${T.right}</b> верно из <b>${T.total}</b></span><span>Подряд: <b>${T.streak}</b></span><span>Выучено всего: <b>${knownCount()}</b> из <b>${allWords().length}</b></span></div>
+      <p class="note">${T.mode !== "tr" ? (T.answer === "auto" ? "«Сам решай»: новое слово вы выбираете, а когда угадали его дважды — пишете сами. " : "") : ""}Тренировка идёт раундами по ${roundSize()} слов. Слова с ошибками выпадают чаще. «Выучено» — когда слово угадано 3 раза и ошибок вдвое меньше.${trVoices.length ? "" : " Турецких голосов в этом браузере нет, поэтому озвучка — только голос Claude."}</p>
+    </div>`;
+    $("#tr-set").addEventListener("change", e => { T.set = e.target.value; newRound(); renderTrainer(); });
+    const wf = $("#w-form");
+    if (wf) {
+      wf.addEventListener("submit", e => { e.preventDefault(); checkWritten(false); });
+      if (!matchMedia("(pointer: coarse)").matches) $("#w-in").focus();   // on phones the keyboard opens on tap
+    }
+    $("#tr-voice").addEventListener("change", e => { voicePref = e.target.value; try { localStorage.setItem("sd-voice", voicePref); } catch (err) {} stopSay(); renderTrainer(); if (voicePref !== "off") say("Merhaba, nasılsın?"); });
+  }
+
+  // ---------- karaoke: guess the missing word in a song line ----------
+  const K_SIZE = 8, K_DAILY = 5;
+  const K = { song: "all", q: null, n: 0, right: 0, used: new Set() };
+  function kNew() { stopSay(); K.q = null; K.n = 0; K.right = 0; K.used = new Set(); }
+  function pairLines(s) {
+    const junk = l => !l.trim() || /текст песни|перевод на|lyrics|https?:\/\//i.test(l);
+    const trL = (s.tr || "").split("\n").filter(l => !junk(l));
+    let ruL = (s.ru || "").split("\n").filter(l => !junk(l));
+    if (ruL.length === trL.length + 1) ruL = ruL.slice(1);
+    return trL.map((tr, i) => ({ tr: tr.trim(), ru: (ruL[i] || "").trim() }));
+  }
+  const kSongs = () => byKind("song").filter(s => (s.tr || "").trim() && (K.song === "all" || s.id === K.song));
+  function kPick() {
+    const cands = [];
+    for (const s of kSongs()) {
+      const dict = new Map((s.words || []).filter(w => w.tr && !w.tr.trim().includes(" ")).map(w => [keyOf(w), w]));
+      pairLines(s).forEach(ln => {
+        const id = s.id + ":" + norm(ln.tr);
+        if (K.used.has(id)) return;
+        const toks = ln.tr.split(/\s+/);
+        const hits = toks.map((t, j) => [j, norm(t)]).filter(([, k]) => k.length >= 3 && dict.has(k));
+        if (hits.length) cands.push({ s, ln, id, toks, hits, dict });
+      });
+    }
+    if (!cands.length) return null;
+    const c = cands[Math.floor(Math.random() * cands.length)];
+    // prefer a word she finds hard
+    const scored = c.hits.map(([j, k]) => { const p = progress[k] || { ok: 0, bad: 0 }; return [j, k, 1 + p.bad * 2 - p.ok * 0.3 + Math.random()]; }).sort((a, b) => b[2] - a[2]);
+    const [j, k] = scored[0];
+    const w = c.dict.get(k);
+    const others = [...c.dict.values()].filter(x => keyOf(x) !== k);
+    const pool = others.length >= 3 ? others : allWords().filter(x => keyOf(x) !== k && !x.tr.includes(" "));
+    const opts = [w.tr];
+    for (const o of pool.sort(() => Math.random() - 0.5)) { if (opts.length === 4) break; if (!opts.some(x => norm(x) === keyOf(o))) opts.push(o.tr); }
+    opts.sort(() => Math.random() - 0.5);
+    return { song: c.s, ln: c.ln, id: c.id, toks: c.toks, j, k, w, opts, correct: opts.findIndex(x => norm(x) === k), chosen: null };
+  }
+  function kAnswer(i) {
+    const q = K.q; if (!q || q.chosen !== null) return;
+    q.chosen = i; K.n++; K.used.add(q.id);
+    const p = progress[q.k] || { ok: 0, bad: 0 }; p.t = Date.now();
+    if (i === q.correct) { K.right++; p.ok++; } else p.bad++;
+    progress[q.k] = p; saveProgress();
+    if (K.n >= K_DAILY) markDaily("karaoke");
+    renderKaraoke();
+    if (canSay()) say(q.ln.tr);
+  }
+  function renderKaraoke() {
+    const v = $("#view");
+    const songs = byKind("song").filter(s => (s.tr || "").trim());
+    const sel = `<label>Песня<select id="k-song"><option value="all">Все песни с текстом</option>${songs.map(s => `<option value="${esc(s.id)}" ${K.song === s.id ? "selected" : ""}>${esc(s.title)}</option>`).join("")}</select></label>`;
+    let card;
+    if (!songs.length) card = `<div class="card empty">Для караоке нужен текст песни. Откройте песню слева, вставьте текст и перевод — и возвращайтесь.</div>`;
+    else if (K.n >= K_SIZE && (!K.q || K.q.chosen === null)) {
+      card = `<div class="card"><p class="q-dir">Итог</p><p class="q-word">${K.right} из ${K.n}</p>
+        <p>${K.right === K.n ? "Ни одной ошибки — Harika!" : "Слова с ошибками будут чаще попадаться и в тренажёре."}</p>
+        <div class="row"><button class="btn-main" data-act="k-again">Ещё ${K_SIZE} строк</button><a class="btn" href="#home">К плану на сегодня</a></div></div>`;
+    } else {
+      if (!K.q) K.q = kPick();
+      const q = K.q;
+      if (!q) card = `<div class="card empty">Строки этой песни закончились. <button data-act="k-again">Начать заново</button></div>`;
+      else {
+        const line = q.toks.map((t, j) => j !== q.j ? esc(t) : q.chosen === null ? `<span class="gap">?</span>` : `<span class="gap${q.chosen === q.correct ? " ok" : ""}">${esc(t)}</span>`).join(" ");
+        card = `<div class="card">
+          <p class="q-dir">Строка ${Math.min(K.n + (q.chosen === null ? 1 : 0), K_SIZE)} из ${K_SIZE} · ${esc(q.song.title)}${q.song.yandex ? ` · <a href="${esc(q.song.yandex)}" target="_blank" rel="noopener">♫ Яндекс Музыка</a>` : ""}${q.song.youtube ? ` · <a href="${esc(q.song.youtube)}" target="_blank" rel="noopener">▶ YouTube</a>` : ""}</p>
+          <p class="k-line">${line}</p>
+          ${q.ln.ru ? `<p class="k-ru">${esc(q.ln.ru)}</p>` : ""}
+          ${q.chosen !== null ? `<p class="q-hint"><b>${esc(q.w.tr)}</b> — ${esc(q.w.ru)}${q.w.note ? " · " + esc(q.w.note) : ""}</p>` : ""}
+          <div class="opts">${q.opts.map((o, i) => {
+            let cls = "opt";
+            if (q.chosen !== null) { if (i === q.correct) cls += " ok"; else if (i === q.chosen) cls += " bad"; }
+            return `<button class="${cls}" data-act="k-opt" data-i="${i}" ${q.chosen !== null ? "disabled" : ""}>${esc(o)}</button>`;
+          }).join("")}</div>
+          ${q.chosen !== null ? `<button class="btn-main" data-act="k-next">Дальше</button>` : ""}
+        </div>`;
+      }
+    }
+    v.innerHTML = `<div style="display:flex;flex-direction:column;gap:14px">
+      <div class="k-head">${vinyl(songIdx(K.q ? K.q.song.id : K.song), K.q ? K.q.song.title.charAt(0) : "♪", "spin")}<div><h2 class="sec-title" style="margin:0">Караоке</h2>${K.q ? `<p class="note">${esc(K.q.song.title)} · ${esc(K.q.song.artist || "")}</p>` : ""}</div></div>
+      <p class="note">В строке песни спрятано слово. Включите песню и угадайте его на слух — или по смыслу и переводу.</p>
+      ${sel}${card}
+      <div class="score"><span>Верно: <b>${K.right}</b> из <b>${K.n}</b></span>${today().karaoke ? "<span>✓ шаг плана на сегодня выполнен</span>" : `<span>для плана: ${Math.min(K.n, K_DAILY)} из ${K_DAILY}</span>`}</div>
+    </div>`;
+    $("#k-song").addEventListener("change", e => { K.song = e.target.value; kNew(); renderKaraoke(); });
+  }
+
+  // ---------- Günlük: diary checked by Claude ----------
+  const PROMPTS = [
+    ["Bugün ne yaptın?", "Что ты сегодня делала?"],
+    ["Bugün hava nasıl?", "Какая сегодня погода?"],
+    ["Hangi şarkıyı dinledin?", "Какую песню ты слушала?"],
+    ["Yarın ne yapacaksın?", "Что будешь делать завтра?"],
+    ["En sevdiğin yemek ne?", "Твоё любимое блюдо?"],
+    ["Türkiye'de nereye gitmek istersin?", "Куда в Турции ты хотела бы поехать?"],
+    ["Bugün seni ne mutlu etti?", "Что тебя сегодня порадовало?"],
+    ["Sabah ne yedin?", "Что ты ела утром?"],
+    ["Hafta sonu ne yaptın?", "Что ты делала на выходных?"],
+    ["Bir arkadaşını anlat.", "Расскажи о подруге или друге."]
+  ];
+  let dResult = null, dBusy = false;
+  function dayPrompt() { return PROMPTS[Math.floor(Date.now() / 864e5) % PROMPTS.length]; }
+  function resultHTML(r) {
+    if (!r || !r.checked) return "";
+    const fixes = Array.isArray(r.mistakes) ? r.mistakes : [];
+    return `<div class="fix">
+      ${r.praise ? `<p>👏 ${esc(r.praise)}</p>` : ""}
+      ${r.corrected ? `<div class="ex"><b>${esc(r.corrected)}</b>исправленный текст</div>` : ""}
+      ${fixes.length ? fixes.map(m => `<div class="fix-item"><s>${esc(m.wrong)}</s> → <ins>${esc(m.right)}</ins><br><span class="note">${esc(m.why)}</span></div>`).join("") : `<p class="note">Ошибок нет!</p>`}
+      ${r.better ? `<div class="rule"><b>Как сказал бы турок:</b> ${esc(r.better)}</div>` : ""}
+    </div>`;
+  }
+  function renderDiary() {
+    const v = $("#view");
+    const [ptr, pru] = dayPrompt();
+    const phrases = dResult && dResult.checked && Array.isArray(dResult.phrases) ? dResult.phrases.filter(x => x && x.tr && x.ru) : [];
+    v.innerHTML = `<div style="display:flex;flex-direction:column;gap:14px">
+      <h2 class="sec-title" style="margin:0">Günlük · дневник</h2>
+      <article class="page">
+        <div class="prompt"><span class="eyebrow">Тема дня</span><b>${esc(ptr)}</b><span class="note">${esc(pru)} · можно писать о чём угодно</span></div>
+        <label>Напишите 1–3 предложения по-турецки. Ошибки — это нормально, для того и проверка.<textarea id="d-text" style="min-height:130px" placeholder="Bugün...">${esc((dResult && dResult.text) || "")}</textarea></label>
+        ${sample ? `<div class="row"><button class="btn-main" data-act="d-check" ${dBusy ? "disabled" : ""}>${dBusy ? "Claude проверяет… до минуты" : "Проверить"}</button></div>` : `<p class="note">Проверка Claude недоступна в этом окне. Откройте тетрадь в браузере, где вы вошли в Claude.</p>`}
+        <p class="note" id="d-msg">${dResult && dResult.error ? esc(dResult.error) : ""}</p>
+        ${resultHTML(dResult)}
+        ${phrases.length ? `<div><p class="eyebrow" style="margin-bottom:6px">Полезные фразы</p><div class="gl">${phrases.map(x => `<div class="gl-item gl-phrase"><span class="gl-tr">${esc(x.tr)}</span><span class="gl-ru">${esc(x.ru)}</span><span></span>${x.note ? `<span class="gl-note">${esc(x.note)}</span>` : ""}</div>`).join("")}</div>
+          <div class="row" style="margin-top:8px"><button data-act="d-add" ${dResult.added ? "disabled" : ""}>${dResult.added ? "✓ Добавлено в тренажёр" : "Добавить фразы в тренажёр"}</button></div></div>` : ""}
+      </article>
+      ${diary.length ? `<h3 class="sec-title" style="font-size:1.2rem">Прошлые записи</h3><article class="page">${diary.map(e => `<div class="entry"><time>${esc(new Date(e.ts).toLocaleDateString("ru-RU", { day: "numeric", month: "long" }))}</time><p style="margin:0">${esc(e.text)}</p>${e.result && e.result.corrected && e.result.corrected !== e.text ? `<p class="note">→ ${esc(e.result.corrected)}</p>` : ""}</div>`).join("")}</article>` : ""}
+    </div>`;
+  }
+  async function diaryCheck() {
+    const text = ($("#d-text").value || "").trim();
+    if (!text) { $("#d-msg").textContent = "Сначала напишите хотя бы одно предложение."; return; }
+    if (!sample || dBusy) return;
+    dBusy = true; dResult = { text }; renderDiary();
+    const prompt = "Ты доброжелательный учитель турецкого для русскоговорящей ученицы (уровень A2–B1, учит год, любит турецкие песни).\n"
+      + "Она написала по-турецки короткую запись в дневник. Проверь её.\n"
+      + "Верни ТОЛЬКО JSON-объект:\n"
+      + '{"corrected": "весь её текст с исправленными ошибками", "mistakes": [{"wrong": "как было", "right": "как правильно", "why": "короткое объяснение по-русски, простыми словами"}], "better": "как то же самое сказал бы носитель, 1–2 предложения по-турецки, с переводом в скобках", "praise": "одна тёплая конкретная фраза по-русски о том, что получилось хорошо", "phrases": [{"tr": "полезная фраза из исправленного текста", "ru": "перевод", "note": "короткий разбор: корень + окончания"}]}\n'
+      + "mistakes — пустой массив, если ошибок нет. phrases — 2–4 фразы. Никакого текста вне JSON.\n\n"
+      + "Тема дня: " + dayPrompt()[0] + "\nЕё текст:\n" + text.slice(0, 2000);
+    try {
+      const r = await sample.json(prompt, { modelTier: "default" });
+      if (!r || typeof r !== "object" || Array.isArray(r)) throw { code: "invalid_json" };
+      dResult = { ...r, text, checked: true };
+      markDaily("diary");
+      if (db) { try { await db.collection("diary").add({ ts: Date.now(), day: dayKey(), text, result: r }); } catch (e) {} }
+    } catch (e) {
+      const c = e && e.code;
+      dResult = { text, error: c === "not_granted" ? "Проверка выключена: разрешение не дано." : c === "rate_limited" ? "Слишком много запросов — попробуйте через несколько минут." : "Не получилось проверить. Попробуйте ещё раз." };
+    }
+    dBusy = false; renderDiary();
+  }
+  async function diaryAdd(btn) {
+    if (!dResult || !Array.isArray(dResult.phrases)) return;
+    btn.disabled = true;
+    const add = dResult.phrases.filter(x => x && x.tr && x.ru).map(x => ({ tr: String(x.tr), ru: String(x.ru), note: String(x.note || "") }));
+    const s = sets.find(x => x.id === "gunluk");
+    try {
+      if (!s) {
+        const body = { kind: "words", order: 101, title: "Фразы из дневника", artist: "", words: add };
+        sets.push({ id: "gunluk", ...body });
+        if (db) await db.doc("sets/gunluk").set(body);
+      } else {
+        const have = new Set((s.words || []).map(keyOf));
+        await saveSet("gunluk", { words: [...(s.words || []), ...add.filter(x => !have.has(keyOf(x)))] });
+      }
+      dResult.added = true;
+    } catch (e) { status("Не удалось добавить фразы. Попробуйте ещё раз."); }
+    renderDiary();
+  }
+
+  // ---------- phone storage ----------
+  function LS(k, v) {
+    try {
+      if (v === undefined) return JSON.parse(localStorage.getItem("sd-" + k) || "null");
+      localStorage.setItem("sd-" + k, JSON.stringify(v));
+    } catch (e) { if (v !== undefined) status("Память телефона переполнена — прогресс не сохранился."); return null; }
+  }
+  function didDay(x) { return !!(x && (x.words || x.cards)); }
+
+  // ---------- flash cards with spaced repetition ----------
+  // Each word has a box: "знаю" moves it one box up, the next repeat comes after INTERVALS[box] days; "не знаю" sends it back to box 0.
+  const INTERVALS = [0, 1, 3, 7, 14, 30, 60, 120];
+  const NEW_PER_DAY = 10;
+  let srs = {};
+  const C = { set: "all", queue: [], i: 0, flipped: false, know: 0, seen: 0, extra: 0, dir: "tr" };
+  const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return dayKey(d); };
+  function dueCount(setId) { const t = dayKey(); return allWords(setId).filter(w => { const s = srs[keyOf(w)]; return s && s.due <= t; }).length; }
+  function newToday() { return ((LS("srs-new") || {})[dayKey()]) || 0; }
+  function cNew(setId) {
+    if (setId !== C.set) C.extra = 0;
+    C.set = setId; C.i = 0; C.flipped = false; C.know = 0; C.seen = 0;
+    const t = dayKey(), words = allWords(setId);
+    const due = words.filter(w => { const s = srs[keyOf(w)]; return s && s.due <= t; })
+      .sort((a, b) => (srs[keyOf(a)].box - srs[keyOf(b)].box) || (srs[keyOf(a)].due < srs[keyOf(b)].due ? -1 : 1));
+    const room = Math.max(0, NEW_PER_DAY - newToday()) + C.extra;
+    const fresh = words.filter(w => !srs[keyOf(w)]).slice(0, room);
+    C.queue = [...due, ...fresh].map(w => ({ ...w, isNew: !srs[keyOf(w)], misses: 0 }));
+  }
+  function cAnswer(ok) {
+    const w = C.queue[C.i]; if (!w) return;
+    const k = keyOf(w), s = srs[k] || { box: 0 };
+    if (w.isNew && !w.counted) { const m = LS("srs-new") || {}; const t = dayKey(); LS("srs-new", { [t]: (m[t] || 0) + 1 }); w.counted = true; }
+    const p = progress[k] || { ok: 0, bad: 0 };
+    progress[k] = ok ? { ...p, ok: p.ok + 1 } : { ...p, bad: p.bad + 1 }; saveProgress();
+    if (ok) {
+      const box = w.misses ? 1 : Math.min(s.box + 1, INTERVALS.length - 1);
+      srs[k] = { box, due: addDays(INTERVALS[box]) };
+      if (!w.misses) C.know++;
+      C.seen++;
+    } else {
+      srs[k] = { box: 0, due: dayKey() };
+      w.misses++;
+      if (w.misses <= 2) C.queue.push(w);   // show it again at the end of this round
+      else C.seen++;
+    }
+    LS("srs", srs);
+    C.i++; C.flipped = false;
+    if (C.i >= C.queue.length) markDaily("cards");
+    renderCards();
+  }
+  function renderCards() {
+    const v = $("#view");
+    const opt = (id, title) => `<option value="${esc(id)}" ${C.set === id ? "selected" : ""}>${esc(title)} (${dueCount(id)} к повтору)</option>`;
+    const pick = `<select class="fc-sel" id="c-set" aria-label="Какие слова"><option value="all" ${C.set === "all" ? "selected" : ""}>Все слова (${dueCount("all")} к повтору)</option>${
+      [["song", "Песни"], ["grammar", "Грамматика"], ["words", "Слова"]].map(([kk, l]) => { const list = byKind(kk).filter(s => (s.words || []).length); return list.length ? `<optgroup label="${l}">${list.map(s => opt(s.id, s.title)).join("")}</optgroup>` : ""; }).join("")}</select>`;
+    const w = C.queue[C.i];
+    const total = C.queue.length;
+    let body;
+    if (!total) {
+      body = `<div class="card"><p class="q-word" style="margin:0">На сегодня повторять нечего</p>
+        <p class="note">Слова вернутся, когда подойдёт их день. Можно взять новые слова сверх нормы.</p>
+        <div class="row"><button class="btn-main" data-act="c-more">Ещё 10 новых слов</button><a class="btn" href="#trener${C.set === "all" ? "" : "-" + esc(C.set)}">Тренажёр</a></div></div>`;
+    } else if (!w) {
+      body = `<div class="card"><p class="q-dir">Итог</p><p class="q-word" style="margin:0">Готово! Aferin!</p>
+        <p>Слов пройдено: <b>${C.seen}</b>, сразу знала: <b>${C.know}</b>.</p>
+        <p class="note">Знакомые слова вернутся через 1, 3, 7, 14, 30 дней — каждый раз реже. Незнакомые — завтра.</p>
+        <div class="row"><button class="btn-main" data-act="c-more">Ещё 10 новых слов</button><a class="btn" href="#home">На главную</a></div></div>`;
+    } else {
+      const front = C.dir === "tr" ? w.tr : w.ru, back = C.dir === "tr" ? w.ru : w.tr;
+      const pct = Math.round(C.i / total * 100);
+      body = `<div class="card">
+        <div class="fc-meta"><span>${C.i + 1} из ${total}${w.isNew ? " · новое слово" : ""}</span><span>${esc(w.set || "")}</span></div>
+        <div class="fc-bar"><i style="width:${pct}%"></i></div>
+        <button class="fc${C.flipped ? " flipped" : ""}" data-act="c-flip" aria-label="Перевернуть карточку">
+          <span class="fc-front" ${C.dir === "tr" ? 'lang="tr"' : ""}>${esc(front)}</span>
+          ${C.flipped ? `<span class="fc-back" ${C.dir === "ru" ? 'lang="tr"' : ""}>${esc(back)}</span>${w.note ? `<span class="fc-note">${esc(w.note)}</span>` : ""}` : `<span class="fc-tap">нажмите, чтобы увидеть перевод</span>`}
+        </button>
+        ${canSay() ? `<div class="row" style="justify-content:center"><button class="say" data-say="${esc(w.tr)}" aria-label="Послушать">🔊 послушать</button></div>` : ""}
+        ${C.flipped ? `<div class="fc-btns"><button class="btn-no" data-act="c-no">Не знаю</button><button class="btn-yes" data-act="c-yes">Знаю</button></div>`
+          : `<div class="fc-btns"><button class="btn-no" data-act="c-flip">Не помню</button><button class="btn-yes" data-act="c-flip">Помню — проверить</button></div>`}
+      </div>`;
+    }
+    v.innerHTML = `<section class="col" style="gap:14px">
+      <div><p class="eyebrow">Kartlar · карточки</p><h2 class="sec-title">Карточки с повтором</h2></div>
+      ${pick}
+      <div class="row"><button data-act="c-dir">${C.dir === "tr" ? "Сначала турецкий → русский" : "Сначала русский → турецкий"} ⇄</button></div>
+      ${body}
+    </section>`;
+    const sel = $("#c-set"); if (sel) sel.onchange = () => { location.hash = sel.value === "all" ? "#kartochki" : "#kartochki-" + sel.value; };
+    if (w && !C.flipped && C.dir === "tr" && canSay() && C.lastSaid !== C.i + ":" + total) { C.lastSaid = C.i + ":" + total; say(w.tr); }
+  }
+  document.addEventListener("keydown", e => {
+    if (parseRoute().v !== "cards" || /INPUT|SELECT|TEXTAREA/.test((e.target || {}).tagName || "")) return;
+    if (e.key === " ") { e.preventDefault(); C.flipped = !C.flipped; renderCards(); }
+    else if (C.flipped && (e.key === "ArrowRight" || e.key === "1")) cAnswer(true);
+    else if (C.flipped && (e.key === "ArrowLeft" || e.key === "2")) cAnswer(false);
+  });
+
+  // ---------- settings: the read-only key for the private GitHub folder ----------
+  const DATA_URL = "https://api.github.com/repos/tomtit-dev/sarki-defteri-data/contents/all.json";
+  let dataUpdated = null;
+  function renderSettings() {
+    const has = !!localStorage.getItem("sd-token");
+    $("#view").innerHTML = `<section class="col" style="gap:14px">
+      <div><p class="eyebrow">Ayarlar · настройки</p><h2 class="sec-title">Настройки</h2></div>
+      <div class="card">
+        <p style="margin:0"><b>Песни:</b> ${sets.filter(s => s.kind === "song").length} · <b>обновлено:</b> ${dataUpdated ? esc(new Date(dataUpdated).toLocaleString("ru-RU", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })) : "ещё нет"}</p>
+        <div class="row"><button class="btn-main" data-act="reload" ${has ? "" : "disabled"}>Обновить песни</button></div>
+        <p class="note">Новые песни, которые добавил Claude, появятся после «Обновить» (или сами при следующем запуске с интернетом).</p>
+      </div>
+      <div class="card">
+        <p style="margin:0"><b>Ключ доступа к песням</b> ${has ? "— сохранён на этом телефоне ✓" : "— ещё не вставлен"}</p>
+        <label class="field">Вставьте ключ (начинается с github_pat_)<input id="tok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></label>
+        <div class="row"><button class="btn-main" data-act="tok-save">Сохранить ключ</button>${has ? `<button data-act="tok-forget">Удалить ключ</button>` : ""}</div>
+        <p class="note">Ключ хранится только в этом телефоне и только читает папку с песнями. Никому его не пересылайте.</p>
+      </div>
+      <div class="card"><p style="margin:0"><b>Голос</b></p>
+        <p class="note">Озвучка слов включается в тренажёре: выберите турецкий голос телефона. На iPhone голос можно скачать: Настройки → Универсальный доступ → Устно → Голоса → Турецкий.</p></div>
+    </section>`;
+  }
+  async function tokenSave() {
+    const v = ($("#tok").value || "").trim();
+    if (!v) { status("Вставьте ключ в поле."); return; }
+    localStorage.setItem("sd-token", v);
+    const ok = await loadData(true);
+    if (ok) location.hash = "#home"; else renderSettings();
+  }
+  function applyData(d) {
+    const ed = LS("edits") || {};
+    const rank = { song: 0, words: 1, grammar: 2 };   // new cards come from songs first
+    sets = (d.sets || []).map(s => ({ ...s, ...(ed[s.id] || {}) })).sort((a, b) => ((rank[a.kind] ?? 3) - (rank[b.kind] ?? 3)) || ((a.order || 99) - (b.order || 99)));
+    dataUpdated = d.updated || null;
+  }
+  async function loadData(manual) {
+    const token = localStorage.getItem("sd-token");
+    if (!token) { status("Вставьте ключ доступа — тогда появятся ваши песни."); if (!sets.length && parseRoute().v !== "settings") location.hash = "#nastroiki"; else if (parseRoute().v === "settings") renderSettings(); return false; }
+    if (manual) status("Загружаю песни…");
+    try {
+      const r = await fetch(DATA_URL, { headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github.raw+json" }, cache: "no-store" });
+      if (r.status === 401 || r.status === 403 || r.status === 404) { status("Ключ не подходит или устарел. Сделайте новый ключ и вставьте его в «Настройки»."); return false; }
+      if (!r.ok) throw new Error(r.status);
+      const d = await r.json();
+      LS("data", d); applyData(d);
+      status(manual ? "Песни обновлены ✓" : "");
+      if (manual) setTimeout(() => status(""), 2500);
+      if (!(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) render();
+      return true;
+    } catch (e) {
+      status(sets.length > 1 ? "Нет интернета — показываю сохранённые песни." : "Нет интернета. Подключитесь один раз, чтобы скачать песни.");
+      if (!manual) setTimeout(() => status(""), 4000);
+      return false;
+    }
+  }
+
+  // ---------- boot ----------
+  progress = LS("progress") || {};
+  daily = LS("daily") || { days: {} }; if (!daily.days) daily.days = {};
+  srs = LS("srs") || {};
+  C.dir = LS("card-dir") || "tr";
+  const cached = LS("data"); if (cached) applyData(cached);
+  render();
+  loadData(false);
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+})();
+</script>
+</body></html>
